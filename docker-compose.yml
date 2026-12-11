@@ -1,0 +1,26 @@
+services:
+  # Database setup: loads schema and sample data into a volume, then exits.
+  db:
+    build: .
+    image: wiremit-transfers
+    command: python init_db.py --if-missing
+    environment:
+      DATABASE_PATH: ${DATABASE_PATH:-/data/wiremit.db}
+    volumes:
+      - dbdata:/data
+
+  # API: starts only after the database is ready.
+  api:
+    image: wiremit-transfers
+    depends_on:
+      db:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_PATH: ${DATABASE_PATH:-/data/wiremit.db}
+    ports:
+      - "${API_PORT:-8000}:8000"
+    volumes:
+      - dbdata:/data
+
+volumes:
+  dbdata:
